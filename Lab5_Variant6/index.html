@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лабораторная работа №5 · Вариант 6</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><small>КОМПЬЮТЕРНАЯ ГРАФИКА · ГРУППА 10А · ВАРИАНТ 6</small><h1>Отсечение геометрических объектов</h1><p>Построение → запуск алгоритмов → анализ результатов</p></div><span class="pill">HTML · CSS · JavaScript</span></header>
+<main>
+<section class="workspace card">
+ <div class="section-head"><div><h2>1. Исходная геометрия</h2><p>До запуска отображаются только исходные объекты и отсекатель.</p></div><div class="legend"><span><i class="red"></i>Исходные</span><span><i class="green"></i>Результат</span><span><i class="blue"></i>Отсекатель</span></div></div>
+ <canvas id="scene" width="1100" height="650"></canvas>
+ <div class="canvas-foot"><span id="sceneStatus">Геометрия построена. Отсечение ещё не запускалось.</span><span id="pointerPos">x: — · y: —</span></div>
+</section>
+<section class="card controls">
+ <div class="section-head"><div><h2>2. Параметры и запуск</h2><p>Изменение входных данных не запускает отсечение автоматически.</p></div></div>
+ <div class="tabs"><button class="tab active" data-tab="segments">Отрезки</button><button class="tab" data-tab="polygons">Многоугольники</button><button class="tab" data-tab="bigdata">Big Data</button></div>
+ <div class="tab-panel active" id="tab-segments">
+  <label>Алгоритм для отображения<select id="segmentAlgorithm"><option value="midpoint">Алгоритм средней точки</option><option value="cohen">Сазерленд — Коэн</option><option value="liang">Лианг — Барски</option></select></label>
+  <div class="actions"><button id="runSegments" class="primary">Выполнить отсечение</button><button id="resetScene">Сбросить геометрию</button></div>
+  <p class="note">Для сравнения запускаются все три алгоритма на одном и том же наборе отрезков. Результат выбранного метода отображается зелёным.</p>
+  <div class="metrics" id="segmentMetrics"><div><b>—</b><span>Отрезков</span></div><div><b>—</b><span>Видимых</span></div><div><b>—</b><span>Умножений</span></div><div><b>—</b><span>Делений</span></div><div><b>—</b><span>Время, мс</span></div></div>
+  <h3>Сравнение алгоритмов</h3><div class="table-wrap"><table><thead><tr><th>Алгоритм</th><th>Видимые</th><th>Умножения</th><th>Деления</th><th>Время, мс</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Нажмите «Выполнить отсечение».</td></tr></tbody></table></div>
+ </div>
+ <div class="tab-panel" id="tab-polygons">
+  <label>Тестовый многоугольник<select id="polygonCase"><option value="concave">Вогнутый многоугольник</option><option value="split">Распад на две части</option><option value="hole">Многоугольник с отверстием</option><option value="self">Самопересекающийся контур (even-odd)</option><option value="vertex">Рёбра проходят через вершины отсекателя</option></select></label>
+  <div class="actions"><button id="buildPolygon">Построить выбранный тест</button><button id="runPolygon" class="primary">Отсечь многоугольник</button></div>
+  <p class="note">Используется Weiler–Atherton-подобное обходное отсечение с разбиением рёбер в точках пересечения и правилом even-odd. Для простых контуров, вогнутых фигур и отверстий результат строится как набор контуров.</p>
+  <div class="metrics" id="polygonMetrics"><div><b>—</b><span>Контуров результата</span></div><div><b>—</b><span>Пересечений</span></div><div><b>—</b><span>Вершин результата</span></div></div>
+  <div id="polygonNotice" class="note">Постройте тест, затем отдельно запустите отсечение.</div>
+ </div>
+ <div class="tab-panel" id="tab-bigdata">
+  <div class="big-intro"><div><b>Поток 500 000+ отрезков</b><p>Генерация выполняется в Web Worker, чтобы интерфейс не зависал.</p></div><label>Количество<select id="bigCount"><option value="500000">500 000</option><option value="750000">750 000</option><option value="1000000">1 000 000</option></select></label></div>
+  <div class="actions"><button id="generateBig" class="primary">Сгенерировать поток</button><button id="runBig" disabled>Запустить обработку</button><button id="stopBig" disabled>Остановить</button></div>
+  <div class="progress"><div id="progressBar"></div></div><div class="progress-label"><span id="progressText">Поток ещё не создан</span><span id="progressPercent">0%</span></div>
+  <div class="metrics" id="bigMetrics"><div><b>—</b><span>Отрезков</span></div><div><b>—</b><span>AABB-кандидаты</span></div><div><b>—</b><span>Проверено листьев</span></div><div><b>—</b><span>Видимых</span></div><div><b>—</b><span>Время, мс</span></div></div>
+  <h3>Сравнение производительности</h3><div class="table-wrap"><table><thead><tr><th>Метод</th><th>Кандидаты</th><th>Отсечения</th><th>Время, мс</th></tr></thead><tbody id="bigComparison"><tr><td colspan="4">Сначала сгенерируйте набор.</td></tr></tbody></table></div>
+  <p class="note">AABB-кодирование использует 4-битные outcode-маски границ окна. Quadtree хранит сегменты в узле, если их AABB пересекает несколько дочерних областей; запрос посещает только узлы, пересекающие окно. Фактическое время зависит от браузера и компьютера.</p>
+ </div>
+</section>
+<section class="card testcases"><div class="section-head"><div><h2>3. Таблица тест-кейсов</h2><p>Обязательные вырожденные случаи выделены отдельно.</p></div><button id="runTests">Запустить тест-кейсы</button></div>
+ <div class="table-wrap"><table><thead><tr><th>№</th><th>Сценарий</th><th>Ожидаемый результат</th><th>Статус</th></tr></thead><tbody id="testRows"></tbody></table></div>
+ <p id="testSummary" class="note">Тесты ещё не запускались.</p>
+ <div class="actions"><button id="downloadTests">Скачать JSON тест-кейсов</button><button id="downloadReport">Скачать CSV отчёт</button></div>
+</section>
+<section class="card files"><h2>4. Файлы для тестирования</h2><p>Можно загрузить набор отрезков или скачать готовые данные для повторяемого эксперимента.</p><div class="actions"><label class="file-button">Загрузить TXT/CSV<input id="loadData" type="file" accept=".txt,.csv,.dat"></label><button id="downloadSample">Скачать пример отрезков</button><button id="downloadPoly">Скачать набор многоугольников</button></div><small>Формат отрезков: первая строка — n; далее n строк x1 y1 x2 y2; последняя строка xmin ymin xmax ymax.</small></section>
+</main>
+<script src="app.js"></script>
+</body></html>
